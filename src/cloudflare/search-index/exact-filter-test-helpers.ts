@@ -7,8 +7,6 @@ import type { VectorizeIndexLike } from "./vector-search/mod.ts";
 
 const { defaultGraph, literal, namedNode, quad } = DataFactory;
 
-export { LimitedVectorize };
-
 /** fact makes a fact whose text is `distance` away from every query. */
 export const fact = (
   distance: number,
