@@ -1,6 +1,6 @@
 import { Miniflare } from "miniflare";
-import { D1ConnectionDriver } from "@/cloudflare/d1/d1-connection-driver.ts";
-import type { D1DatabaseLike } from "@/cloudflare/d1/d1-connection-driver.ts";
+import { D1ConnectionDriver } from "./d1/d1-connection-driver.ts";
+import type { D1DatabaseLike } from "./d1/d1-connection-driver.ts";
 
 /**
  * TestD1 is the miniflare-backed D1 substrate used by the store tests: a real
