@@ -1,12 +1,18 @@
 import { WazooSparqlEngine } from "@wazootech/sparql-engine";
 import { DataFactory } from "@wazootech/sparql-engine/data-model";
-import { D1RdfjsStore } from "@wazootech/worlds-cloudflare";
-import { createTestD1 } from "../../src/cloudflare/d1-test-substrate.ts";
+import { D1ConnectionDriver, D1RdfjsStore } from "@wazootech/worlds-cloudflare";
+import { Miniflare } from "miniflare";
 
 if (import.meta.main) {
-  const d1 = await createTestD1();
+  const mf = new Miniflare({
+    modules: true,
+    script: "export default {}",
+    d1Databases: ["DB"],
+  });
   try {
-    const store = new D1RdfjsStore({ connection: d1.connection });
+    const store = new D1RdfjsStore({
+      connection: new D1ConnectionDriver(await mf.getD1Database("DB")),
+    });
     await store.ensureSchema();
     const { namedNode, literal } = DataFactory;
     const name = namedNode("https://example.org/name");
@@ -29,6 +35,6 @@ if (import.meta.main) {
       console.log(names.join(", ")); // Alice, Bob
     }
   } finally {
-    await d1.dispose();
+    await mf.dispose();
   }
 }

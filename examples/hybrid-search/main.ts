@@ -1,9 +1,9 @@
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { createCloudflareWorldsSdk } from "@wazootech/worlds-cloudflare";
-import { createTestD1 } from "../../src/cloudflare/d1-test-substrate.ts";
+import { Miniflare } from "miniflare";
 import { LimitedVectorize } from "../../src/cloudflare/search-index/limited-vectorize.ts";
 
-// Toy embeddings put "bike" near "bicycle" without downloading a model.
+// Cloudflare keeps raw cosine for vector-only hits, so score "bicycle" below "bike".
 function embed(text: string): Float32Array {
   if (text.includes("bike")) return new Float32Array([1, 0]);
   if (text.includes("bicycle")) return new Float32Array([0.9, 0.1]);
@@ -11,10 +11,15 @@ function embed(text: string): Float32Array {
 }
 
 if (import.meta.main) {
-  const d1 = await createTestD1();
+  const mf = new Miniflare({
+    modules: true,
+    script: "export default {}",
+    d1Databases: ["DB"],
+  });
   try {
     const sdk = await createCloudflareWorldsSdk({
-      database: d1.database,
+      // LimitedVectorize is an in-memory stand-in. In a Worker, use env.DB and env.VECTORIZE.
+      database: await mf.getD1Database("DB"),
       worldId: "cycling",
       vectorize: new LimitedVectorize(),
       vectorDimensions: 2,
@@ -46,6 +51,6 @@ if (import.meta.main) {
       console.log(result.data.results.bindings[0]?.rider.value); // https://example.org/bob
     }
   } finally {
-    await d1.dispose();
+    await mf.dispose();
   }
 }
